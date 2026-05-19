@@ -1,0 +1,6 @@
+{
+  "name": "Frost & Forge",
+  "description": "Luxury E-Commerce and Portfolio for Premium Refrigeration and Cooling Appliances",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
