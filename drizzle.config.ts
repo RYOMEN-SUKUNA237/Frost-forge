@@ -1,10 +1,13 @@
 import { Config } from "drizzle-kit";
+import { config } from "dotenv";
+
+config();
 
 export default {
   schema: "./src/db/schema.ts",
   out: "./drizzle",
-  dialect: "sqlite",
+  dialect: "postgresql",
   dbCredentials: {
-    url: "./sqlite.db",
+    url: process.env.DIRECT_URL || process.env.DATABASE_URL || "",
   }
 } satisfies Config;

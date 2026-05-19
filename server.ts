@@ -1,13 +1,13 @@
 import express from "express";
 import path from "path";
-import { createServer as createViteServer } from "vite";
+
 import { db } from "./src/db/index.js";
 import { products, portfolioProjects, projectProducts, orders, orderItems, adminUsers, contactInquiries, testimonials, siteSettings } from "./src/db/schema.js";
 import { eq, like, and, sql, desc, asc } from "drizzle-orm";
 
-async function startServer() {
+
   const app = express();
-  const PORT = 3005;
+  
 
   app.use(express.json());
 
@@ -374,27 +374,33 @@ async function startServer() {
     }
   });
 
-  // ======================== VITE / STATIC ========================
-  if (process.env.NODE_ENV !== "production") {
-    const vite = await createViteServer({
-      server: { 
-        middlewareMode: true,
-        hmr: { port: 24679 }
-      },
-      appType: "spa",
+  
+  // ======================== VITE / STATIC / VERCEL ========================
+  if (process.env.NODE_ENV !== "production" && !process.env.VERCEL) {
+    import("vite").then(({ createServer: createViteServer }) => {
+      createViteServer({
+        server: { 
+          middlewareMode: true,
+          hmr: { port: 24680 }
+        },
+        appType: "spa",
+      }).then(vite => {
+        app.use(vite.middlewares);
+        app.listen(3006, "0.0.0.0", () => {
+          console.log(`🧊 Frost & Forge dev server running on http://0.0.0.0:3006`);
+        });
+      });
     });
-    app.use(vite.middlewares);
-  } else {
+  } else if (!process.env.VERCEL) {
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath));
     app.get("*", (_req, res) => {
       res.sendFile(path.join(distPath, "index.html"));
     });
+    const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3006;
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`🧊 Frost & Forge server running on http://0.0.0.0:${PORT}`);
+    });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`🧊 Frost & Forge server running on http://0.0.0.0:${PORT}`);
-  });
-}
-
-startServer();
+  export default app;

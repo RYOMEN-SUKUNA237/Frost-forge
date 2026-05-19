@@ -26,6 +26,7 @@ export default function LandingPage() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [contactForm, setContactForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
   const [contactStatus, setContactStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [showAllProducts, setShowAllProducts] = useState(false);
 
   useEffect(() => {
     fetch("/api/products").then(r => r.json()).then(setProducts).catch(() => {});
@@ -35,6 +36,7 @@ export default function LandingPage() {
 
   const categories = ["All", "Residential", "Commercial", "Wine Cellars", "Deep Freezers"];
   const filtered = selectedCategory === "All" ? products : products.filter(p => p.category === selectedCategory);
+  const displayedProducts = showAllProducts ? filtered : filtered.slice(0, 6);
 
   const handleContact = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,14 +148,14 @@ export default function LandingPage() {
           </div>
           <div className="flex flex-wrap justify-center gap-2 mb-12">
             {categories.map(cat => (
-              <button key={cat} onClick={() => setSelectedCategory(cat)}
+              <button key={cat} onClick={() => { setSelectedCategory(cat); setShowAllProducts(false); }}
                 className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${selectedCategory === cat ? "bg-accent text-obsidian" : "bg-white/5 text-steel-dark hover:text-white hover:bg-white/10 border border-white/5"}`}>
                 {cat}
               </button>
             ))}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filtered.map((product, i) => (
+            {displayedProducts.map((product, i) => (
               <motion.div key={product.id} initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }} transition={{ delay: i * 0.05 }}
                 className="group glass-light rounded-lg overflow-hidden hover:border-accent/30 transition-all duration-500 flex flex-col cursor-pointer"
@@ -179,6 +181,15 @@ export default function LandingPage() {
               </motion.div>
             ))}
           </div>
+          
+          {filtered.length > 6 && !showAllProducts && (
+            <div className="mt-12 text-center">
+              <button onClick={() => setShowAllProducts(true)}
+                className="px-8 py-3 bg-accent text-obsidian font-semibold rounded-full hover:bg-accent-glow transition-all">
+                See All Products ({filtered.length})
+              </button>
+            </div>
+          )}
         </div>
       </Section>
 
